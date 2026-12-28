@@ -1,0 +1,13 @@
+file,actual,predicted
+v_JumpingJack_g13_c01.mp4,jumping_jack,jumping_jack
+v_JumpingJack_g18_c01.mp4,jumping_jack,jumping_jack
+v_JumpingJack_g21_c01.mp4,jumping_jack,jump_rope
+v_JumpRope_g07_c01.mp4,jump_rope,lunge
+v_JumpRope_g12_c01.mp4,jump_rope,squat
+v_JumpRope_g24_c01.mp4,jump_rope,squat
+v_Lunges_g04_c01.mp4,lunge,lunge
+v_Lunges_g15_c01.mp4,lunge,squat
+v_Lunges_g21_c01.mp4,lunge,squat
+v_BodyWeightSquats_g04_c01.mp4,squat,squat
+v_BodyWeightSquats_g12_c01.mp4,squat,squat
+v_BodyWeightSquats_g14_c01.mp4,squat,squat

@@ -1,0 +1,43 @@
+{
+  "validation_correct_of_28": {
+    "zero_shot": 14,
+    "temporal_svm": 13,
+    "transformer": 16,
+    "cosine_transformer": 14
+  },
+  "selected": "transformer",
+  "test_correct_of_12": 6,
+  "macro_f1": 0.45000000000000007,
+  "labels": [
+    "jumping_jack",
+    "jump_rope",
+    "lunge",
+    "squat"
+  ],
+  "confusion_actual_rows": [
+    [
+      2,
+      1,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      1,
+      2
+    ],
+    [
+      0,
+      0,
+      1,
+      2
+    ],
+    [
+      0,
+      0,
+      0,
+      3
+    ]
+  ]
+}

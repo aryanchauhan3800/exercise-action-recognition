@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.py[cod]
+.DS_Store
+source/
+dataset/
+cache/
+rerun/
+*.mp4
+.env
