@@ -2,6 +2,8 @@
 
 The central question was where to learn motion. With seven training videos per exercise, could a classifier learn enough from individual images, or would it help to start with a network that had already learned from video?
 
+**The main result** was an increase from **57.14% to 96.43%** on the same seven validation folds. S3D with a linear SVM correctly classified 27 clips, compared with 16 for the CLIP transformer. That is 11 additional correct predictions, or **39.29 percentage points**. The original test score of 6/12 belongs to the CLIP transformer.
+
 ## Set up a fair comparison
 
 The [challenge dataset](https://github.com/ai2see/action-recognition-challenge/tree/3f48e947bc1b2e2b2b175b474dce217c419917fc/dataset) has seven training clips and three test clips per class. Each clip gets one prediction. Splitting by frame would put almost identical pictures on both sides of a split.
@@ -9,6 +11,8 @@ The [challenge dataset](https://github.com/ai2see/action-recognition-challenge/t
 All six configurations use the same seven stratified folds with seed 42. Each fold reserves one clip per class and leaves 24 clips for fitting. We compare predictions on the four reserved clips and repeat until every training clip has been held out once. The zero-shot baseline needs no fitting. The folds do not guarantee that people or locations are unique across splits.
 
 ## 1. Can a pretrained image encoder recognize the actions?
+
+**Why start with CLIP?** With only seven examples per exercise, training a visual encoder from scratch would carry a high risk of overfitting. Frozen CLIP offered two useful capabilities. It could compare frames directly with exercise descriptions before any supervised training, and it could supply the same reusable features to several small classifiers. That made it possible to check whether labels or learned frame order added value.
 
 We sampled 24 evenly spaced frames per video and encoded each with frozen [CLIP ViT-B/32](https://huggingface.co/openai/clip-vit-base-patch32). Each frame becomes a normalized 512-dimensional vector. Sharing these vectors across the first four experiments keeps the input constant.
 
@@ -30,7 +34,7 @@ We selected the temporal transformer by validation count, refit on all 28 traini
 | Lunge | 0 | 0 | 1 | 2 |
 | Squat | 0 | 0 | 0 | 3 |
 
-The classifier predicted squat seven times. It missed every jump-rope clip, calling two squats and one a lunge. This suggested a concrete follow-up question. Would features learned from moving video help separate actions that can look similar in individual frames?
+The classifier found all three squats, but only three of its seven squat predictions were correct. Two lunges and two jump-rope clips made up the four false positives. It also called one jumping jack a jump-rope exercise. It missed every actual jump-rope clip, calling two squats and one a lunge. The errors raise a question about motion cues, but they cannot establish whether framing, movement or background caused an individual error. This suggested a concrete follow-up question. Would features learned from moving video help separate actions that can look similar in individual frames?
 
 [Inspect the 12 predictions](results/test.csv) · [Review the original metrics](results/metrics.json)
 
@@ -59,8 +63,23 @@ S3D corrected 11 validation errors and kept every previously correct prediction.
 
 [24-frame predictions](results/motion24_validation.csv) · [48-frame predictions](results/motion_validation.csv)
 
-## 4. How much confidence does 27/28 justify?
+## 4. What each approach leaves unresolved
 
-The S3D result is exploratory cross-validation. We chose to try it after seeing the original test errors. A single validation clip changes accuracy by 3.6 percentage points, and a single test clip changes it by 8.3 points. The two scores answer different questions.
+| Configuration | Main limitation |
+|---|---|
+| Zero-shot CLIP | Averaging frame scores discards their order. The prompt wording also influences the score. |
+| CLIP with a temporal SVM | Three fixed segments lose motion within each segment. A video can begin at any point in a repetition. |
+| CLIP with a temporal transformer | The attention layer learns from only 24 clips per fold. A two-clip lead over zero-shot may be sensitive to the split or random seed. |
+| CLIP with a cosine transformer | The text prototypes constrain the decision boundary. A short description may omit cues such as asymmetric knee motion. |
+| S3D with 24 frames | A fixed sample can miss a brief cue. The remaining lunge-to-squat error warrants review across camera angles. |
+| S3D with 48 frames | The encoder processes twice as many frames and made exactly the same predictions. Runtime was not benchmarked. |
 
-For an independent check, freeze the 24-frame pipeline and evaluate on a fresh set of people, camera angles and backgrounds. Track jump-rope recall and lunge-to-squat errors separately. These checks would show whether the apparent improvement carries over to unfamiliar recordings.
+## 5. How to validate and improve the result
+
+The follow-up is exploratory. We chose S3D after seeing the original test errors, and measured it only on the training folds. A single clip changes validation accuracy by 3.57 percentage points and test accuracy by 8.33 points. The folds separate clips, but may include the same people or backgrounds across splits.
+
+1. **Check generalization first.** Freeze the 24-frame pipeline and evaluate on independently collected recordings with unfamiliar people, backgrounds and camera angles. Report class recall and the confusion matrix, especially for jump rope and lunges.
+2. **Test whether motion order helps.** Compare chronological and shuffled frames from the same training clips. Keep the encoder, folds, frame count and classifier settings fixed. This would help separate the value of frame order from other differences between CLIP and S3D.
+3. **Investigate the remaining confusion.** Review the misclassified lunge and test whether left-right knee-angle differences help separate lunges from squats. Evaluate any modification on training folds before a fresh final evaluation.
+
+These are proposed checks. The reported results cover the six configurations above.

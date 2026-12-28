@@ -2,9 +2,9 @@
 
 Given a short video, predict one of four actions — jumping jack, jump rope, lunge or squat. This project follows the [AI2See challenge](https://github.com/ai2see/action-recognition-challenge) and compares six configurations on the same training folds.
 
-**Start with 24 frames, frozen S3D features and a linear SVM.** This pipeline classified 27 of 28 clips correctly in seven-fold cross-validation. Doubling the frame count changed no predictions.
+**Start with 24 frames, frozen S3D features and a linear SVM.** This pipeline classified 27 of 28 clips correctly in seven-fold cross-validation. On the same folds, accuracy rose from **57.14%** for the CLIP transformer to **96.43%** for S3D with a linear SVM. Doubling the frame count changed no predictions.
 
-[How the experiments led from CLIP to S3D](EXPERIMENTS.md) · [Per-video predictions](results/motion24_validation.csv) · [Original test errors](results/test.csv)
+[Download the experiment report (PDF)](Exercise-Recognition-Report.pdf) · [How the experiments led from CLIP to S3D](EXPERIMENTS.md) · [Per-video predictions](results/motion24_validation.csv) · [Original test errors](results/test.csv)
 
 ## Results at a glance
 
